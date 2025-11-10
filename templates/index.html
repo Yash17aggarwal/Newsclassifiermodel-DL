@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Car CO2 Emission Prediction</title>
+    <!-- Note: Assuming style.css and cards.css are available via Flask static URL -->
+     <link rel="icon" href="https://p7.hiclipart.com/preview/21/440/46/carbon-footprint-ecological-footprint-low-carbon-economy-sustainability-footprint-thumbnail.jpg">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='cards.css') }}">
+    <style>
+        /* --- Base & New Color Palette (Inline Styles from Original File) --- */
+        :root {
+            --royal-indigo: #242E4C;
+            --brushed-bronze: #B9936C;
+            --form-bg: rgba(20, 25, 40, 0.7);
+            --form-solid-bg: #141928;
+            --border-color: rgba(185, 147, 108, 0.3);
+            --text-color: #f0f0f0;
+            --text-muted: rgba(240, 240, 240, 0.6);
+            --glow-color: rgba(185, 147, 108, 0.4);
+        }
+        .content-wrapper { position: relative; z-index: 2; color: white; padding: 20px; max-width: 1200px; margin: auto; }
+        .hidden { display: none; }
+
+        /* --- Global Buttons & Results --- */
+        .results { margin-top: 20px; padding: 15px; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); border: 1px solid var(--border-color); border-radius: 10px; text-align: center; }
+        .error { color: #ff9e9e; font-weight: bold; }
+        #home-btn { position: absolute; top: 20px; right: 20px; padding: 10px 20px; font-size: 1rem; background: rgba(0,0,0,0.3); color: var(--text-muted); border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer; transition: all 0.3s ease; z-index: 100; }
+        #home-btn:hover { background-color: rgba(0,0,0,0.5); color: white; }
+        .back-button { background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); border-radius: 8px; padding: 10px 15px; cursor: pointer; transition: all 0.3s ease; }
+        .back-button:hover { background-color: var(--border-color); color: white; }
+        
+        /* --- Card Styles --- */
+        .card-container { margin-top: 50px; }
+        .card-info { position: absolute; bottom: 0; left: 0; width: 100%; padding: 20px; text-align: center; z-index: 10; transform: translateZ(60px); }
+        .card-info h3 { margin: 0 0 5px 0; font-size: 1.6rem; text-shadow: 0 2px 5px rgba(0,0,0,1); border-bottom: none; }
+        .card-info p { margin: 0; font-size: 0.9rem; font-weight: 300; text-shadow: 0 1px 3px rgba(0,0,0,1); }
+
+
+        /* ================================================= */
+        /* === NEW "INDIGO & BRONZE" PREMIUM FORM STYLES === */
+        /* ================================================= */
+        @keyframes rotate-aurora { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+
+        .premium-form-container {
+            position: relative; padding: 3rem; background: var(--form-bg); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border-radius: 1rem; border: 1px solid var(--border-color); overflow: hidden; margin-top: 2rem;
+        }
+        .premium-form-container::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: conic-gradient(transparent, var(--brushed-bronze), transparent 30%);
+            animation: rotate-aurora 10s linear infinite; opacity: 0.5; z-index: 1;
+        }
+        .premium-form-container::after { content: ''; position: absolute; inset: 1px; background: var(--form-solid-bg); border-radius: 1rem; z-index: 2; }
+        
+        .form-content { position: relative; z-index: 3; }
+        .form-title { text-align: center; font-size: 2.5rem; font-weight: 700; margin-bottom: 3rem; color: var(--text-color); border-bottom: none; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2.5rem; background-color: #141928;}
+        
+        .input-group { position: relative; }
+        .input-field {
+            width: 100%; padding: 14px; border: 1px solid var(--border-color); background: transparent;
+            border-radius: 8px; color: var(--text-color); font-size: 1rem; transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .input-field:focus {
+            outline: none; border-color: var(--brushed-bronze);
+            box-shadow: 0 0 15px var(--glow-color);
+        }
+        .input-label {
+            position: absolute; top: 15px; left: 15px; color: var(--text-muted);
+            pointer-events: none; transition: all 0.2s ease-out;
+        }
+        /* UPDATED: Change color from --brushed-bronze to --text-color (white) on focus/fill */
+        .input-field:focus + .input-label,
+        .input-field:not(:placeholder-shown) + .input-label,
+        .input-field:not(.empty) + .input-label {
+            top: -10px; left: 10px; font-size: 0.8rem; background: var(--form-solid-bg);
+            padding: 0 5px; color: var(--text-color); 
+        }
+
+        /* --- The New Premium Buttons with Shimmer Animation --- */
+        .premium-button {
+            position: relative; display: block; width: 100%; max-width: 300px; margin: 3rem auto 0 auto;
+            padding: 15px 30px; font-size: 1.2rem; font-weight: bold; color: var(--text-color);
+            border: 2px solid var(--border-color); border-radius: 50px; cursor: pointer;
+            transition: all 0.4s ease; background: transparent; overflow: hidden;
+        }
+        .premium-button:hover {
+            border-color: var(--brushed-bronze);
+            box-shadow: 0 0 20px var(--glow-color);
+            color: white;
+        }
+        #show-options-btn { border-color: var(--text-color); }
+
+        .comparison-form h4 {
+            grid-column: 1 / -1; text-align: center; font-size: 1.5rem; color: var(--brushed-bronze);
+            margin: 1.5rem 0 0 0; border-top: 1px solid var(--border-color); padding-top: 2rem;
+        }
+        .comparison-form h4:first-of-type { border-top: none; margin-top: 0; padding-top: 0; }
+
+        select.input-field {
+            -webkit-appearance: none; -moz-appearance: none; appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg fill="%23EAE0D5" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/><path d="M0 0h24v24H0z" fill="none"/></svg>');
+            background-repeat: no-repeat; background-position: right 15px top 50%;
+        }
+
+        /* --- NEW: Validation/Range Info Styles --- */
+        .input-group small.range-info {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            transition: color 0.3s;
+            padding-left: 10px;
+            display: block; /* Ensure it takes its own space */
+            margin-top: 4px;
+        }
+        .input-field.range-error {
+            border-color: #ff4d4d !important; /* Red border */
+            box-shadow: 0 0 10px rgba(255, 77, 77, 0.4) !important;
+        }
+        .range-info.range-error-text {
+            color: #ff4d4d !important; /* Red text */
+            font-weight: bold;
+        }
+        /* ADDED: Bright white color for valid range text */
+        .range-info.valid-text {
+            color: var(--text-color) !important; /* Bright white when valid */
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <div id="app">
+        <div class="hero" id="hero-section">
+            <h1>Smart Car Emission Prediction</h1>
+            <h2>Predict and Compare CO₂ Emissions</h2>
+            <button id="show-options-btn" class="premium-button">Save the Earth</button>
+        </div>
+
+        <div class="content-wrapper hidden">
+            <button id="home-btn">Home</button>
+            {% if error %} <div class="results error">{{ error }}</div> {% endif %}
+            {% if prediction_result %} <div class="results"><h3>Prediction Complete</h3><p>{{ prediction_result }}</p></div> {% endif %}
+            {% if comparison_results %} <div class="results"><h3>Comparison Complete</h3><p>{{ comparison_results.carA }}</p><p>{{ comparison_results.carB }}</p><img src="data:image/png;base64,{{ comparison_results.plot }}" alt="Comparison Plot"></div> {% endif %}
+
+            <div class="selection-menu">
+                <div class="card-container">
+                    <a href="#" id="show-prediction-form"><div class="card"><div class="wrapper"><img src="{{ url_for('static', filename='images/1.jpg') }}" class="cover-image" /></div><div class="card-info"><h3>Single Prediction</h3><p>Estimate CO₂ for one vehicle.</p></div></div></a>
+                    <a href="#" id="show-comparison-form"><div class="card"><div class="wrapper"><img src="{{ url_for('static', filename='images/2.jpeg') }}" class="cover-image" /></div><div class="card-info"><h3>Compare Cars</h3><p>Compare CO₂ for two vehicles.</p></div></div></a>
+                </div>
+            </div>
+
+            <!-- Redesigned Prediction Form -->
+            <div class="prediction-form hidden">
+                <div class="premium-form-container">
+                    <div class="form-content">
+                        <button class="back-button" type="button" style="float: left; margin-bottom: 2rem;">Back to Menu</button>
+                        <form action="/predict" method="post">
+                            <h3 class="form-title">Single Car Prediction</h3>
+                            <div class="form-grid">
+                                <!-- Make/Model: Dynamic Selection -->
+                                <div class="input-group">
+                                    <!-- Options populated by populateMakes() -->
+                                    <select id="make-A" style="background-color: #141928;" name="make" class="input-field" 
+                                            onchange="this.classList.toggle('empty', !this.value); updateModels(this, document.getElementById('model-A'));" required>
+                                        <option value="" disabled selected>Select Make</option>
+                                    </select>
+                                    <label class="input-label">Make</label>
+                                </div>
+                                <div class="input-group">
+                                    <!-- Model is a select, populated by JS -->
+                                    <select id="model-A" name="model" style="background-color: #141928;" class="input-field empty" required>
+                                        <option value="" disabled selected>Select Model</option>
+                                    </select>
+                                    <label class="input-label">Model</label>
+                                </div>
+                                
+                                <!-- Vehicle Class, Transmission, Fuel Type kept as Flask loops from original template -->
+                                <div class="input-group"><select style="background-color: #141928;" name="vehicle_class" class="input-field" onchange="this.classList.toggle('empty', !this.value)" required>{% for vc in valid_vehicle_classes %}<option value="{{ vc }}">{{ vc }}</option>{% endfor %}</select><label class="input-label">Vehicle Class</label></div>
+                                
+                                <!-- Engine Size: With Ideal Range Validation -->
+                                <div class="input-group">
+                                    <input type="number" step="0.1" name="engine_size" id="engine-size-A" class="input-field" placeholder=" " required>
+                                    <label class="input-label">Engine Size (L)</label>
+                                </div>
+                                
+                                <!-- Cylinders: With Ideal Range Validation -->
+                                <div class="input-group">
+                                    <input type="number" name="cylinders" id="cylinders-A" class="input-field" placeholder=" " required>
+                                    <label class="input-label">Cylinders</label>
+                                </div>
+
+                                <div class="input-group"><select name="transmission" style="background-color: #141928;" class="input-field" onchange="this.classList.toggle('empty', !this.value)" required>{% for t in valid_transmissions %}<option value="{{ t }}">{{ t }}</option>{% endfor %}</select><label class="input-label">Transmission</label></div>
+                                <div class="input-group"><select name="fuel_type" style="background-color: #141928;" class="input-field" onchange="this.classList.toggle('empty', !this.value)" required>{% for ft in valid_fuel_types %}<option value="{{ ft }}">{{ ft }}</option>{% endfor %}</select><label class="input-label">Fuel Type</label></div>
+                                
+                                <!-- Fuel City: With Ideal Range Validation -->
+                                <div class="input-group">
+                                    <input type="number" step="0.1" name="fuel_city" id="fuel-city-A" class="input-field" placeholder=" " required>
+                                    <label class="input-label">Fuel (City, L/100km)</label>
+                                </div>
+
+                                <!-- Fuel Hwy: With Ideal Range Validation -->
+                                <div class="input-group">
+                                    <input type="number" step="0.1" name="fuel_hwy" id="fuel-hwy-A" class="input-field" placeholder=" " required>
+                                    <label class="input-label">Fuel (Hwy, L/100km)</label>
+                                </div>
+
+                                <!-- Fuel Comb (L/100km): With Ideal Range Validation -->
+                                <div class="input-group">
+                                    <input type="number" step="0.1" name="fuel_comb" id="fuel-comb-A" class="input-field" placeholder=" " required>
+                                    <label class="input-label">Fuel (Comb, L/100km)</label>
+                                </div>
+
+                                <!-- Fuel Comb (mpg): With Ideal Range Validation -->
+                                <div class="input-group">
+                                    <input type="number" name="fuel_comb_mpg" id="fuel-comb-mpg-A" class="input-field" placeholder=" " required>
+                                    <label class="input-label">Fuel (Comb, mpg)</label>
+                                </div>
+                            </div>
+                            <button type="submit" class="premium-button">Predict Emission</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Redesigned Comparison Form -->
+            <div class="comparison-form hidden">
+                 <div class="premium-form-container">
+                    <div class="form-content">
+                         <button class="back-button" type="button" style="float: left; margin-bottom: 2rem;">Back to Menu</button>
+                        <form action="/compare" method="post">
+                            <h3 class="form-title">Compare Two Cars</h3>
+                            <div class="form-grid">
+                                <h4>Car A</h4>
+                                <!-- Car A: Make/Model Dynamic Selection -->
+                                <div class="input-group">
+                                    <!-- Options populated by populateMakes() -->
+                                    <select id="make-A-comp" style="background-color: #141928;" name="makeA" class="input-field" 
+                                            onchange="this.classList.toggle('empty', !this.value); updateModels(this, document.getElementById('model-A-comp'));" required>
+                                        <option value="" disabled selected>Select Make</option>
+                                    </select>
+                                    <label class="input-label">Make</label>
+                                </div>
+                                <div class="input-group">
+                                    <select id="model-A-comp" name="modelA" style="background-color: #141928;" class="input-field empty" required>
+                                        <option value="" disabled selected>Select Model</option>
+                                    </select>
+                                    <label class="input-label">Model</label>
+                                </div>
+
+                                <div class="input-group"><select style="background-color: #141928;" name="vehicle_classA" class="input-field" onchange="this.classList.toggle('empty', !this.value)" required>{% for vc in valid_vehicle_classes %}<option value="{{ vc }}">{{ vc }}</option>{% endfor %}</select><label class="input-label">Vehicle Class</label></div>
+                                
+                                <!-- Car A: Engine Size with Ideal Range Validation -->
+                                <div class="input-group">
+                                    <input type="number" step="0.1" name="engine_sizeA" id="engine-size-A-comp" class="input-field" placeholder=" " required>
+                                    <label class="input-label">Engine Size (L)</label>
+                                </div>
+                                
+                                <!-- Car A: Cylinders with Ideal Range Validation -->
+                                <div class="input-group">
+                                    <input type="number" name="cylindersA" id="cylinders-A-comp" class="input-field" placeholder=" " required>
+                                    <label class="input-label">Cylinders</label>
+                                </div>
+
+                                <div class="input-group"><select style="background-color: #141928;" name="transmissionA" class="input-field" onchange="this.classList.toggle('empty', !this.value)" required>{% for t in valid_transmissions %}<option value="{{ t }}">{{ t }}</option>{% endfor %}</select><label class="input-label">Transmission</label></div>
+                                <div class="input-group"><select style="background-color: #141928;" name="fuel_typeA" class="input-field" onchange="this.classList.toggle('empty', !this.value)" required>{% for ft in valid_fuel_types %}<option value="{{ ft }}">{{ ft }}</option>{% endfor %}</select><label class="input-label">Fuel Type</label></div>
+                                
+                                <!-- Car A: Fuel City with Ideal Range Validation -->
+                                <div class="input-group">
+                                    <input type="number" step="0.1" name="fuel_cityA" id="fuel-city-A-comp" class="input-field" placeholder=" " required>
+                                    <label class="input-label">Fuel (City, L/100km)</label>
+                                </div>
+
+                                <!-- Car A: Fuel Hwy with Ideal Range Validation -->
+                                <div class="input-group">
+                                    <input type="number" step="0.1" name="fuel_hwyA" id="fuel-hwy-A-comp" class="input-field" placeholder=" " required>
+                                    <label class="input-label">Fuel (Hwy, L/100km)</label>
+                                </div>
+
+                                <!-- Car A: Fuel Comb (L/100km) with Ideal Range Validation -->
+                                <div class="input-group">
+                                    <input type="number" step="0.1" name="fuel_combA" id="fuel-comb-A-comp" class="input-field" placeholder=" " required>
+                                    <label class="input-label">Fuel (Comb, L/100km)</label>
+                                </div>
+
+                                <!-- Car A: Fuel Comb (mpg) with Ideal Range Validation -->
+                                <div class="input-group">
+                                    <input type="number" name="fuel_comb_mpgA" id="fuel-comb-mpg-A-comp" class="input-field" placeholder=" " required>
+                                    <label class="input-label">Fuel (Comb, mpg)</label>
+                                </div>
+
+                                <h4>Car B</h4>
+                                <!-- Car B: Make/Model Dynamic Selection -->
+                                <div class="input-group">
+                                    <!-- Options populated by populateMakes() -->
+                                    <select id="make-B-comp" style="background-color: #141928;" name="makeB" class="input-field" 
+                                            onchange="this.classList.toggle('empty', !this.value); updateModels(this, document.getElementById('model-B-comp'));" required>
+                                        <option value="" disabled selected>Select Make</option>
+                                    </select>
+                                    <label class="input-label">Make</label>
+                                </div>
+                                <div class="input-group">
+                                    <select id="model-B-comp" name="modelB" style="background-color: #141928;" class="input-field empty" required>
+                                        <option value="" disabled selected>Select Model</option>
+                                    </select>
+                                    <label class="input-label">Model</label>
+                                </div>
+
+                                <div class="input-group"><select style="background-color: #141928;" name="vehicle_classB" class="input-field" onchange="this.classList.toggle('empty', !this.value)" required>{% for vc in valid_vehicle_classes %}<option value="{{ vc }}">{{ vc }}</option>{% endfor %}</select><label class="input-label">Vehicle Class</label></div>
+                                
+                                <!-- Car B: Engine Size with Ideal Range Validation -->
+                                <div class="input-group">
+                                    <input type="number" step="0.1" name="engine_sizeB" id="engine-size-B-comp" class="input-field" placeholder=" " required>
+                                    <label class="input-label">Engine Size (L)</label>
+                                </div>
+                                
+                                <!-- Car B: Cylinders with Ideal Range Validation -->
+                                <div class="input-group">
+                                    <input type="number" name="cylindersB" id="cylinders-B-comp" class="input-field" placeholder=" " required>
+                                    <label class="input-label">Cylinders</label>
+                                </div>
+
+                                <div class="input-group"><select style="background-color: #141928;" name="transmissionB" class="input-field" onchange="this.classList.toggle('empty', !this.value)" required>{% for t in valid_transmissions %}<option value="{{ t }}">{{ t }}</option>{% endfor %}</select><label class="input-label">Transmission</label></div>
+                                <div class="input-group"><select style="background-color: #141928;" name="fuel_typeB" class="input-field" onchange="this.classList.toggle('empty', !this.value)" required>{% for ft in valid_fuel_types %}<option value="{{ ft }}">{{ ft }}</option>{% endfor %}</select><label class="input-label">Fuel Type</label></div>
+                                
+                                <!-- Car B: Fuel City with Ideal Range Validation -->
+                                <div class="input-group">
+                                    <input type="number" step="0.1" name="fuel_cityB" id="fuel-city-B-comp" class="input-field" placeholder=" " required>
+                                    <label class="input-label">Fuel (City, L/100km)</label>
+                                </div>
+
+                                <!-- Car B: Fuel Hwy with Ideal Range Validation -->
+                                <div class="input-group">
+                                    <input type="number" step="0.1" name="fuel_hwyB" id="fuel-hwy-B-comp" class="input-field" placeholder=" " required>
+                                    <label class="input-label">Fuel (Hwy, L/100km)</label>
+                                </div>
+
+                                <!-- Car B: Fuel Comb (L/100km) with Ideal Range Validation -->
+                                <div class="input-group">
+                                    <input type="number" step="0.1" name="fuel_combB" id="fuel-comb-B-comp" class="input-field" placeholder=" " required>
+                                    <label class="input-label">Fuel (Comb, L/100km)</label>
+                                </div>
+
+                                <!-- Car B: Fuel Comb (mpg) with Ideal Range Validation -->
+                                <div class="input-group">
+                                    <input type="number" name="fuel_comb_mpgB" id="fuel-comb-mpg-B-comp" class="input-field" placeholder=" " required>
+                                    <label class="input-label">Fuel (Comb, mpg)</label>
+                                </div>
+                            </div>
+                            <button type="submit" class="premium-button">Compare Cars</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        // Data generated from co2.csv: Contains all unique Makes and their unique Models
+        const carData = {
+            "ACURA": [
+                "ILX",
+                "ILX HYBRID",
+                "MDX 4WD",
+                "RDX AWD",
+                "RLX",
+                "TL",
+                "TL AWD",
+                "TSX",
+                "TSX SPORT WAGON",
+                "ZDX AWD"
+            ],
+            "ALFA ROMEO": [
+                "4C",
+                "Giulia",
+                "Giulia AWD",
+                "Giulia Quadrifoglio",
+                "Stelvio AWD",
+                "Stelvio Quadrifoglio AWD"
+            ],
+            "ASTON MARTIN": [
+                "DB9",
+                "DBS",
+                "Rapide",
+                "V12 Vantage",
+                "V8 Vantage",
+                "Vanquish"
+            ],
+            "AUDI": [
+                "A4",
+                "A4 quattro",
+                "A4 quattro ultra",
+                "A5",
+                "A5 quattro",
+                "A6 quattro",
+                "A7 quattro",
+                "A8",
+                "A8L",
+                "Q5",
+                "Q7",
+                "R8",
+                "RS 7",
+                "S4",
+                "S5",
+                "S6",
+                "S7",
+                "S8",
+                "SQ5",
+                "TT",
+                "TTS",
+                "allroad quattro"
+            ],
+            "BENTLEY": [
+                "Continental GT",
+                "Mulsanne",
+                "Mulsanne Speed"
+            ],
+            "BMW": [
+                "228i",
+                "228i xDrive",
+                "320i",
+                "320i xDrive",
+                "328i",
+                "328i xDrive",
+                "335i",
+                "335i xDrive",
+                "428i",
+                "428i xDrive",
+                "435i",
+                "435i xDrive",
+                "528i",
+                "528i xDrive",
+                "535i",
+                "535i xDrive",
+                "550i",
+                "640i xDrive Gran Coupe",
+                "650i xDrive",
+                "740Li xDrive",
+                "750i xDrive",
+                "M235i",
+                "M3",
+                "M4",
+                "M5",
+                "M6",
+                "X1 xDrive28i",
+                "X3 xDrive28i",
+                "X3 xDrive35i",
+                "X4 xDrive28i",
+                "X4 xDrive35i",
+                "X5 xDrive35i",
+                "X5 xDrive50i",
+                "X6 xDrive35i",
+                "X6 xDrive50i",
+                "Z4 sDrive28i",
+                "Z4 sDrive35i"
+            ],
+            "BUICK": [
+                "Encore",
+                "Encore AWD",
+                "Regal",
+                "Regal AWD",
+                "Verano"
+            ],
+            "CADILLAC": [
+                "ATS",
+                "ATS AWD",
+                "ATS-V",
+                "CT6",
+                "CT6 AWD",
+                "CTS",
+                "CTS AWD",
+                "CTS-V",
+                "ELR",
+                "SRX AWD",
+                "SRX FWD",
+                "XTS",
+                "XTS AWD"
+            ],
+            "CHEVROLET": [
+                "COBALT",
+                "CORVETTE",
+                "CRUZE",
+                "IMPALA",
+                "MALIBU",
+                "SONIC",
+                "SPARK",
+                "SPARK EV",
+                "TRAX",
+                "TRAX AWD",
+                "VOLT"
+            ],
+            "CHRYSLER": [
+                "200",
+                "200 AWD"
+            ],
+            "DODGE": [
+                "AVENGER",
+                "CHALLENGER",
+                "CHALLENGER SRT 392",
+                "CHALLENGER SRT HELLCAT",
+                "CHARGER",
+                "CHARGER AWD",
+                "DART",
+                "DART AERO",
+                "DART GT",
+                "DURANGO AWD",
+                "DURANGO RWD",
+                "JOURNEY AWD",
+                "JOURNEY FWD",
+                "VIPER",
+                "VIPER SRT"
+            ],
+            "FIAT": [
+                "500",
+                "500 ABARTH",
+                "500 CABRIO",
+                "500C ABARTH",
+                "500L",
+                "500X AWD",
+                "500X FWD"
+            ],
+            "FORD": [
+                "C-MAX HYBRID",
+                "C-MAX PLUG-IN HYBRID",
+                "EDGE AWD",
+                "EDGE FWD",
+                "ESCAPE AWD",
+                "ESCAPE FWD",
+                "EXPEDITION 4X2",
+                "EXPEDITION 4X4",
+                "EXPLORER AWD",
+                "EXPLORER FWD",
+                "FLEX AWD",
+                "FLEX FWD",
+                "FOCUS",
+                "FOCUS ELECTRIC",
+                "FOCUS ST",
+                "FUSION",
+                "FUSION AWD",
+                "FUSION ENERGI PLUG-IN HYBRID",
+                "FUSION HYBRID",
+                "MUSTANG",
+                "MUSTANG GT",
+                "MUSTANG SHELBY GT500",
+                "TAURUS AWD",
+                "TAURUS FWD",
+                "TAURUS SHO AWD"
+            ],
+            "GMC": [
+                "ACADIA AWD",
+                "ACADIA FWD",
+                "TERRAIN AWD",
+                "TERRAIN FWD",
+                "YUKON 2WD",
+                "YUKON 4WD",
+                "YUKON DENALI AWD",
+                "YUKON DENALI 2WD",
+                "YUKON XL 2WD",
+                "YUKON XL 4WD",
+                "YUKON XL DENALI AWD",
+                "YUKON XL DENALI 2WD"
+            ],
+            "HONDA": [
+                "ACCORD",
+                "ACCORD HYBRID",
+                "ACCORD PLUG-IN HYBRID",
+                "ACCORD V6",
+                "CIVIC",
+                "CIVIC (2.4L)",
+                "CIVIC HYBRID",
+                "CR-V AWD",
+                "CR-V 2WD",
+                "CR-Z",
+                "FIT",
+                "ODYSSEY",
+                "PILOT AWD"
+            ],
+            "HYUNDAI": [
+                "ACCENT",
+                "ELANTRA",
+                "ELANTRA GT",
+                "EQUUS",
+                "GENESIS",
+                "GENESIS COUPE",
+                "SANTA FE AWD",
+                "SANTA FE FWD",
+                "SANTA FE SPORT AWD",
+                "SANTA FE SPORT FWD",
+                "SONATA",
+                "SONATA HYBRID",
+                "SONATA TURBO",
+                "TUCSON AWD",
+                "TUCSON FWD",
+                "VELOSTER",
+                "VELOSTER TURBO"
+            ],
+            "INFINITI": [
+                "Q50",
+                "Q50 AWD",
+                "Q50 HYBRID",
+                "Q50 HYBRID AWD",
+                "Q60",
+                "Q70",
+                "Q70 AWD",
+                "Q70 HYBRID",
+                "QX50 AWD",
+                "QX60 AWD",
+                "QX60 HYBRID AWD",
+                "QX70 AWD",
+                "QX80"
+            ],
+            "JAGUAR": [
+                "F-TYPE CONVERTIBLE",
+                "F-TYPE CONVERTIBLE S",
+                "F-TYPE COUPE",
+                "F-TYPE COUPE S",
+                "F-TYPE COUPE V8 S",
+                "F-TYPE CONVERTIBLE V8 S",
+                "XF",
+                "XF AWD",
+                "XFR",
+                "XJ",
+                "XJ AWD",
+                "XJR",
+                "XK",
+                "XKR"
+            ],
+            "JEEP": [
+                "CHEROKEE 4X2",
+                "CHEROKEE 4X4",
+                "GRAND CHEROKEE 4X2",
+                "GRAND CHEROKEE 4X4",
+                "PATRIOT 4X2",
+                "PATRIOT 4X4",
+                "RENEGADE 4X2",
+                "RENEGADE 4X4",
+                "WRANGLER 4X4",
+                "WRANGLER UNLIMITED 4X4"
+            ],
+            "KIA": [
+                "CADENZA",
+                "FORTE",
+                "FORTE KOUPE",
+                "FORTE KOUPE TURBO",
+                "FORTE5",
+                "FORTE5 TURBO",
+                "OPTIMA",
+                "OPTIMA HYBRID",
+                "OPTIMA TURBO",
+                "RIO",
+                "RIO (WAGON)",
+                "RONDO",
+                "SEDONA",
+                "SORENTO AWD",
+                "SORENTO FWD",
+                "SOUL",
+                "SPORTAGE AWD",
+                "SPORTAGE FWD"
+            ],
+            "LAND ROVER": [
+                "Range Rover",
+                "Range Rover Evoque",
+                "Range Rover Sport",
+                "Range Rover Sport V8 S/C",
+                "Range Rover V8 S/C"
+            ],
+            "LEXUS": [
+                "CT 200h",
+                "ES 300h",
+                "ES 350",
+                "GS 350",
+                "GS 350 AWD",
+                "GS 450h",
+                "GX 460",
+                "IS 250",
+                "IS 250 AWD",
+                "IS 350",
+                "IS 350 AWD",
+                "LS 460",
+                "LS 460 AWD",
+                "LS 600hL",
+                "LX 570",
+                "NX 200t AWD",
+                "NX 200t FWD",
+                "NX 300h AWD",
+                "RC 350",
+                "RC 350 AWD",
+                "RC F",
+                "RX 350 AWD",
+                "RX 350 FWD",
+                "RX 450h AWD",
+                "RX 450h FWD"
+            ],
+            "LINCOLN": [
+                "MKC AWD",
+                "MKC FWD",
+                "MKS AWD",
+                "MKT AWD",
+                "MKX AWD",
+                "MKX FWD",
+                "MKZ",
+                "MKZ AWD",
+                "MKZ HYBRID",
+                "NAVIGATOR 4X2",
+                "NAVIGATOR 4X4"
+            ],
+            "MAZDA": [
+                "3",
+                "3 SPORT",
+                "5",
+                "6",
+                "6 (GS-L)",
+                "CX-5 AWD",
+                "CX-5 FWD",
+                "CX-9 AWD",
+                "CX-9 FWD",
+                "MX-5"
+            ],
+            "MERCEDES-BENZ": [
+                "B 250",
+                "C 250",
+                "C 300 4MATIC",
+                "C 350",
+                "C 350 4MATIC",
+                "C 63 AMG",
+                "CL 550 4MATIC",
+                "CLA 250",
+                "CLA 250 4MATIC",
+                "CLA 45 AMG 4MATIC",
+                "CLS 550",
+                "CLS 63 AMG",
+                "E 250",
+                "E 300 4MATIC",
+                "E 350",
+                "E 350 4MATIC",
+                "E 400",
+                "E 400 4MATIC",
+                "E 550 4MATIC",
+                "E 63 AMG S 4MATIC",
+                "G 550",
+                "G 63 AMG",
+                "GL 350 BlueTEC",
+                "GL 450 4MATIC",
+                "GL 550 4MATIC",
+                "GL 63 AMG",
+                "GLA 250",
+                "GLA 250 4MATIC",
+                "GLA 45 AMG 4MATIC",
+                "GLK 250 BlueTEC 4MATIC",
+                "GLK 350",
+                "GLK 350 4MATIC",
+                "ML 350",
+                "ML 350 4MATIC",
+                "ML 400 4MATIC",
+                "ML 550 4MATIC",
+                "ML 63 AMG 4MATIC",
+                "S 550",
+                "S 550 4MATIC",
+                "S 63 AMG 4MATIC",
+                "S 65 AMG",
+                "SL 550",
+                "SL 63 AMG",
+                "SLK 250",
+                "SLK 350",
+                "SLK 55 AMG"
+            ],
+            "MINI": [
+                "COOPER",
+                "COOPER CLUBMAN",
+                "COOPER CONVERTIBLE",
+                "COOPER COUNTRYMAN",
+                "COOPER COUNTRYMAN ALL4",
+                "COOPER PACEMAN",
+                "COOPER PACEMAN ALL4",
+                "COOPER S",
+                "COOPER S CLUBMAN",
+                "COOPER S CONVERTIBLE",
+                "COOPER S COUNTRYMAN",
+                "COOPER S COUNTRYMAN ALL4",
+                "COOPER S PACEMAN",
+                "COOPER S PACEMAN ALL4"
+            ],
+            "MITSUBISHI": [
+                "LANCER",
+                "LANCER AWD",
+                "LANCER EVOLUTION AWD",
+                "LANCER RALLIART AWD",
+                "MIRAGE",
+                "OUTLANDER AWD",
+                "OUTLANDER FWD"
+            ],
+            "NISSAN": [
+                "370Z",
+                "ALTIMA",
+                "JUKE AWD",
+                "JUKE FWD",
+                "LEAF",
+                "MAXIMA",
+                "MURANO AWD",
+                "MURANO FWD",
+                "PATHFINDER 2WD",
+                "PATHFINDER 4WD",
+                "PATHFINDER HYBRID 2WD",
+                "PATHFINDER HYBRID 4WD",
+                "ROGUE AWD",
+                "ROGUE FWD",
+                "SENTRA",
+                "TITAN 4X2",
+                "TITAN 4X4",
+                "VERSA"
+            ],
+            "PORSCHE": [
+                "911 Carrera",
+                "911 Carrera 4",
+                "911 Carrera 4 Cabriolet",
+                "911 Carrera 4S",
+                "911 Carrera 4S Cabriolet",
+                "911 Carrera Cabriolet",
+                "911 Carrera S",
+                "911 Carrera S Cabriolet",
+                "911 GT3",
+                "911 Turbo",
+                "911 Turbo Cabriolet",
+                "911 Turbo S",
+                "911 Turbo S Cabriolet",
+                "Boxster",
+                "Boxster S",
+                "Cayenne",
+                "Cayenne S",
+                "Cayenne S E-Hybrid",
+                "Cayenne Turbo",
+                "Cayman",
+                "Cayman S",
+                "Macan",
+                "Macan S",
+                "Macan Turbo",
+                "Panamera",
+                "Panamera 4",
+                "Panamera 4S",
+                "Panamera S E-Hybrid",
+                "Panamera Turbo",
+                "Panamera Turbo S"
+            ],
+            "SUBARU": [
+                "BRZ",
+                "CROSSTREK",
+                "CROSSTREK HYBRID",
+                "FORESTER",
+                "FORESTER AWD",
+                "IMPREZA",
+                "IMPREZA WAGON",
+                "LEGACY",
+                "OUTBACK",
+                "WRX",
+                "WRX STI"
+            ],
+            "TOYOTA": [
+                "4RUNNER 2WD",
+                "4RUNNER 4WD",
+                "AVALON",
+                "AVALON HYBRID",
+                "CAMRY",
+                "CAMRY HYBRID",
+                "CAMRY V6",
+                "COROLLA",
+                "COROLLA ECO",
+                "FJ CRUISER 4WD",
+                "HIGHLANDER 2WD",
+                "HIGHLANDER AWD",
+                "HIGHLANDER HYBRID AWD",
+                "MATRIX",
+                "PRIUS",
+                "PRIUS V",
+                "PRIUS c",
+                "RAV4 AWD",
+                "RAV4 2WD",
+                "SEQUOIA 2WD",
+                "SEQUOIA 4WD",
+                "SIENNA AWD",
+                "SIENNA FWD",
+                "TACOMA 2WD",
+                "TACOMA 4WD",
+                "TUNDRA 2WD",
+                "TUNDRA 4WD",
+                "VENZA AWD",
+                "VENZA FWD",
+                "YARIS"
+            ],
+            "VOLKSWAGEN": [
+                "CC",
+                "CC 4MOTION",
+                "Eos",
+                "Golf",
+                "Golf (Wagon)",
+                "Golf GTI",
+                "Jetta",
+                "Jetta GLI",
+                "Jetta TURBO HYBRID",
+                "PASSAT",
+                "TIGUAN",
+                "TIGUAN 4MOTION",
+                "TOUAREG",
+                "TOUAREG DIESEL",
+                "TOUAREG HYBRID"
+            ],
+            "VOLVO": [
+                "S60",
+                "S60 AWD",
+                "S80",
+                "S80 AWD",
+                "V60",
+                "V60 AWD",
+                "XC60 AWD",
+                "XC60 FWD",
+                "XC70 AWD"
+            ]
+        };
+
+        // --- IDEAL RANGES (Derived from co2.csv data) ---
+        const RANGES = {
+            ENGINE_SIZE: { min: 0.9, max: 8.4, unit: 'L' },
+            CYLINDERS: { min: 3, max: 16, unit: '' }, // Cylinders are integers
+            FUEL_CITY: { min: 4.2, max: 30.6, unit: 'L/100km' },
+            FUEL_HWY: { min: 4.0, max: 20.9, unit: 'L/100km' },
+            FUEL_COMB: { min: 4.1, max: 26.1, unit: 'L/100km' },
+            FUEL_COMB_MPG: { min: 11, max: 69, unit: 'mpg' }
+        };
+
+        /**
+         * Populates the Model dropdown based on the selected Make.
+         */
+        const updateModels = (makeSelect, modelSelect) => {
+            const make = makeSelect.value;
+            // Retrieve models from the actual data structure
+            const models = carData[make] || [];
+            
+            // Clear existing options
+            modelSelect.innerHTML = '';
+            
+            // Add default disabled option
+            const defaultOption = document.createElement('option');
+            defaultOption.value = '';
+            defaultOption.textContent = 'Select Model';
+            defaultOption.disabled = true;
+            defaultOption.selected = true;
+            modelSelect.appendChild(defaultOption);
+
+            // Add model options
+            if (models.length > 0) {
+                models.forEach(model => {
+                    const option = document.createElement('option');
+                    option.value = model;
+                    option.textContent = model;
+                    modelSelect.appendChild(option);
+                });
+                modelSelect.classList.remove('empty');
+            } else {
+                modelSelect.classList.add('empty');
+            }
+        };
+
+        /**
+         * Dynamically populates the Make dropdowns using the keys from the carData object.
+         */
+        const populateMakes = () => {
+            const makeSelectIds = ['make-A', 'make-A-comp', 'make-B-comp'];
+            const availableMakes = Object.keys(carData).sort();
+
+            makeSelectIds.forEach(id => {
+                const makeSelect = document.getElementById(id);
+                if (makeSelect) {
+                    // Ensure the initial option is preserved
+                    makeSelect.innerHTML = '<option value="" disabled selected>Select Make</option>';
+
+                    availableMakes.forEach(make => {
+                        const option = document.createElement('option');
+                        option.value = make;
+                        option.textContent = make;
+                        makeSelect.appendChild(option);
+                    });
+                }
+            });
+        };
+
+        /**
+         * Sets up real-time validation for an input field based on an ideal range.
+         * @param {HTMLInputElement} input The input element to validate.
+         * @param {Object} range The range object {min, max, unit}.
+         * @param {string} labelText The main label text for the field (e.g., 'Engine Size').
+         */
+        const setupRangeValidation = (input, range, labelText) => {
+            // 1. Create and insert the ideal range label element
+            let label = input.parentElement.querySelector('.range-info');
+            if (!label) {
+                label = document.createElement('small');
+                label.classList.add('range-info');
+                input.parentElement.appendChild(label);
+            }
+
+            const validate = () => {
+                const value = parseFloat(input.value);
+                
+                // Reset classes
+                input.classList.remove('range-error');
+                label.classList.remove('range-error-text');
+                label.classList.remove('valid-text'); // ADDED: Reset valid class
+                
+                if (isNaN(value) || input.value.trim() === "") {
+                    label.textContent = `Ideal Range: ${range.min} - ${range.max} ${range.unit}`;
+                    // When empty, also check if the form label needs floating up
+                    const inputLabel = input.parentElement.querySelector('.input-label');
+                    if(inputLabel) inputLabel.style.color = 'var(--text-muted)';
+                    return;
+                }
+                
+                // Validation logic
+                if (value < range.min || value > range.max) {
+                    label.textContent = `Error: ${labelText} must be between ${range.min} and ${range.max} ${range.unit}.`;
+                    input.classList.add('range-error');
+                    label.classList.add('range-error-text');
+                    input.setCustomValidity(`Value must be between ${range.min} and ${range.max} ${range.unit}.`);
+                } else {
+                    label.textContent = `Value is within ideal range.`;
+                    label.classList.add('valid-text'); // ADDED: Add valid class for bright white text
+                    input.setCustomValidity(""); // Clear custom validation message
+                }
+            };
+
+            // Attach validation listeners
+            input.addEventListener('input', validate);
+            input.addEventListener('blur', validate); // Validate when leaving the field
+            validate(); // Initial display of range info
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Original UI logic
+            const heroSection = document.getElementById('hero-section');
+            const showOptionsBtn = document.getElementById('show-options-btn');
+            const mainContentWrapper = document.querySelector('.content-wrapper');
+            const selectionMenu = document.querySelector('.selection-menu');
+            const predictionForm = document.querySelector('.prediction-form');
+            const comparisonForm = document.querySelector('.comparison-form');
+            const showPredictionBtn = document.getElementById('show-prediction-form');
+            const showComparisonBtn = document.getElementById('show-comparison-form');
+            const backToMenuButtons = document.querySelectorAll('.back-button');
+            const homeBtn = document.getElementById('home-btn');
+
+            showOptionsBtn.addEventListener('click', () => { heroSection.classList.add('hidden'); mainContentWrapper.classList.remove('hidden'); mainContentWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+            homeBtn.addEventListener('click', () => { mainContentWrapper.classList.add('hidden'); heroSection.classList.remove('hidden'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+            
+            const hideFormSections = () => { selectionMenu.classList.add('hidden'); predictionForm.classList.add('hidden'); comparisonForm.classList.add('hidden'); };
+            const showSection = (section) => { hideFormSections(); section.classList.remove('hidden'); };
+
+            showPredictionBtn.addEventListener('click', (e) => { e.preventDefault(); showSection(predictionForm); });
+            showComparisonBtn.addEventListener('click', (e) => { e.preventDefault(); showSection(comparisonForm); });
+
+            backToMenuButtons.forEach(button => { button.addEventListener('click', (e) => { e.preventDefault(); hideFormSections(); selectionMenu.classList.remove('hidden'); }); });
+
+            {% if prediction_result or comparison_results or error %}
+                heroSection.classList.add('hidden');
+                mainContentWrapper.classList.remove('hidden');
+                {% if prediction_result or (error and request.path == '/predict') %} showSection(predictionForm);
+                {% elif comparison_results or (error and request.path == '/compare') %} showSection(comparisonForm);
+                {% endif %}
+            {% endif %}
+
+            // NEW FUNCTIONALITY SETUP
+            
+            // 1. Execute the initial population using the new carData structure
+            populateMakes();
+
+            // 2. Setup Initial Model Population (if a 'make' is already selected, e.g., on form reload after error)
+            const initialMakeA = document.getElementById('make-A');
+            const initialModelA = document.getElementById('model-A');
+            if(initialMakeA && initialModelA && initialMakeA.value) updateModels(initialMakeA, initialModelA);
+
+            const initialMakeAComp = document.getElementById('make-A-comp');
+            const initialModelAComp = document.getElementById('model-A-comp');
+            if(initialMakeAComp && initialModelAComp && initialMakeAComp.value) updateModels(initialMakeAComp, initialModelAComp);
+
+            const initialMakeBComp = document.getElementById('make-B-comp');
+            const initialModelBComp = document.getElementById('model-B-comp');
+            if(initialMakeBComp && initialModelBComp && initialMakeBComp.value) updateModels(initialMakeBComp, initialModelBComp);
+
+
+            // 3. Setup Ideal Range Validation for all numerical fields
+
+            // Single Prediction Form
+            setupRangeValidation(document.getElementById('engine-size-A'), RANGES.ENGINE_SIZE, 'Engine Size');
+            setupRangeValidation(document.getElementById('cylinders-A'), RANGES.CYLINDERS, 'Cylinders');
+            setupRangeValidation(document.getElementById('fuel-city-A'), RANGES.FUEL_CITY, 'Fuel (City)');
+            setupRangeValidation(document.getElementById('fuel-hwy-A'), RANGES.FUEL_HWY, 'Fuel (Hwy)');
+            setupRangeValidation(document.getElementById('fuel-comb-A'), RANGES.FUEL_COMB, 'Fuel (Combined)');
+            setupRangeValidation(document.getElementById('fuel-comb-mpg-A'), RANGES.FUEL_COMB_MPG, 'Fuel (Combined MPG)');
+
+            // Comparison Form - Car A
+            setupRangeValidation(document.getElementById('engine-size-A-comp'), RANGES.ENGINE_SIZE, 'Engine Size');
+            setupRangeValidation(document.getElementById('cylinders-A-comp'), RANGES.CYLINDERS, 'Cylinders');
+            setupRangeValidation(document.getElementById('fuel-city-A-comp'), RANGES.FUEL_CITY, 'Fuel (City)');
+            setupRangeValidation(document.getElementById('fuel-hwy-A-comp'), RANGES.FUEL_HWY, 'Fuel (Hwy)');
+            setupRangeValidation(document.getElementById('fuel-comb-A-comp'), RANGES.FUEL_COMB, 'Fuel (Combined)');
+            setupRangeValidation(document.getElementById('fuel-comb-mpg-A-comp'), RANGES.FUEL_COMB_MPG, 'Fuel (Combined MPG)');
+            
+            // Comparison Form - Car B
+            setupRangeValidation(document.getElementById('engine-size-B-comp'), RANGES.ENGINE_SIZE, 'Engine Size');
+            setupRangeValidation(document.getElementById('cylinders-B-comp'), RANGES.CYLINDERS, 'Cylinders');
+            setupRangeValidation(document.getElementById('fuel-city-B-comp'), RANGES.FUEL_CITY, 'Fuel (City)');
+            setupRangeValidation(document.getElementById('fuel-hwy-B-comp'), RANGES.FUEL_HWY, 'Fuel (Hwy)');
+            setupRangeValidation(document.getElementById('fuel-comb-B-comp'), RANGES.FUEL_COMB, 'Fuel (Combined)');
+            setupRangeValidation(document.getElementById('fuel-comb-mpg-B-comp'), RANGES.FUEL_COMB_MPG, 'Fuel (Combined MPG)');
+        });
+    </script>
+</body>
+</html>

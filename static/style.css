@@ -1,0 +1,144 @@
+/* --- Original and Global Styles --- */
+body, html {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: #111; /* Fallback background */
+}
+#canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+}
+#app {
+  width: 100%;
+  position: relative;
+  z-index: 1;
+  font-family: "Montserrat", serif;
+}
+.hero {
+  position: relative;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+h1, h2, p {
+  margin: 0;
+  padding: 0;
+  color: white;
+  text-shadow: 0 0 20px rgba(0, 0, 0, 1);
+  line-height: 100%;
+  user-select: none;
+}
+h1 { font-size: 50px; font-weight: 700; text-transform: uppercase; text-align: center; }
+h2 { font-size: 40px; font-weight: 300; text-align: center; }
+
+/* --- Main Content and Form Styles --- */
+.content-wrapper {
+    position: relative;
+    z-index: 2;
+    color: white;
+    padding: 20px;
+    max-width: 1200px;
+    margin: 20px auto;
+    background-color: rgba(0, 0, 0, 0.6);
+    border-radius: 15px;
+    min-height: 400px;
+}
+.form-wrapper, .card-container {
+    padding: 20px;
+}
+.form-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+}
+.form-group { display: flex; flex-direction: column; }
+label { margin-bottom: 5px; font-weight: bold; }
+input, select {
+    padding: 10px; border-radius: 5px; border: 1px solid #ccc;
+    background-color: #333; color: white;
+}
+button, .back-button {
+    padding: 10px 20px; border: none; border-radius: 5px;
+    background-color: #007bff; color: white; cursor: pointer;
+    font-size: 16px; transition: background-color 0.3s;
+}
+button:hover, .back-button:hover { background-color: #0056b3; }
+.back-button { background-color: #6c757d; margin-bottom: 20px; }
+.results-box { min-height: 50px; }
+.results {
+    margin-top: 20px; padding: 15px; background-color: rgba(20, 20, 20, 0.8);
+    border-radius: 10px; text-align: center; border-left: 5px solid #007bff;
+}
+.error { color: #ff4d4d; font-weight: bold; border-left-color: #ff4d4d; }
+h3 { border-bottom: 2px solid #007bff; padding-bottom: 10px; margin: 20px 0; }
+.comparison-section { display: flex; gap: 40px; flex-wrap: wrap; }
+.comparison-section > div { flex: 1; min-width: 300px; }
+
+/* --- New 3D Card Styles --- */
+:root {
+    --card-height: 300px;
+    --card-width: calc(var(--card-height) / 1.5);
+}
+.card-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.card {
+    width: calc(var(--card-width) + 100px); /* Make cards wider for text */
+    height: var(--card-height);
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    padding: 0 36px;
+    perspective: 2500px;
+    margin: 0 50px;
+    border-radius: 5px;
+    color: white;
+    text-decoration: none;
+}
+.cover-image { width: 100%; height: 100%; object-fit: cover; border-radius: 5px; }
+.wrapper {
+    transition: all 0.5s;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    border-radius: 5px;
+    background-color: rgba(30, 30, 50, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.card:hover .wrapper {
+    transform: perspective(900px) translateY(-5%) rotateX(25deg) translateZ(0);
+    box-shadow: 2px 35px 32px -8px rgba(0, 0, 0, 0.75);
+}
+.card-content {
+    text-align: center;
+    padding: 20px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+}
+.card-content h3 {
+    border: none;
+    font-size: 1.5em;
+    margin-bottom: 15px;
+}
+.card-content p {
+    font-size: 0.9em;
+    font-weight: 300;
+}
